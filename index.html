@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТехноАрт — Студия разработки сайтов на заказ</title>
+    <meta name="description" content="ТехноАрт — создаём современные сайты, которые продают. Лендинги, корпоративные сайты, интернет-магазины, веб-приложения под ключ.">
+    <meta name="keywords" content="разработка сайтов, создание сайтов, веб-студия, сайт на заказ, лендинг, интернет-магазин">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Критические стили лоадера — встроены, чтобы показаться мгновенно */
+        #loader{position:fixed;inset:0;z-index:99999;background:#07071a;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease,visibility .8s ease}
+        #loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+        #loader-canvas{position:absolute;inset:0;width:100%;height:100%}
+        .loader-content{position:relative;z-index:2;text-align:center;padding:0 24px}
+        .loader-logo{font-family:'Space Grotesk',sans-serif;font-size:clamp(34px,6vw,60px);font-weight:700;letter-spacing:-1.5px;background:linear-gradient(135deg,#c084fc,#f472b6,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+        .loader-sub{color:#a8a8c0;font-size:14px;letter-spacing:2px;text-transform:uppercase;margin-bottom:48px}
+        .progress-bar{width:min(360px,80vw);height:6px;background:rgba(255,255,255,.08);border-radius:100px;overflow:hidden;margin:0 auto 16px}
+        .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#ec4899,#06b6d4);border-radius:100px;box-shadow:0 0 20px rgba(236,72,153,.5);transition:width .3s ease}
+        .progress-num{font-family:'Space Grotesk',sans-serif;font-size:14px;color:#a8a8c0;letter-spacing:2px}
+        html.skip-loader #loader{display:none!important}
+    </style>
+    <script>
+        // Если лоадер уже показывали в этой вкладке — скрываем сразу, без мерцания
+        if (sessionStorage.getItem('technoart_loaded') === '1') {
+            document.documentElement.classList.add('skip-loader');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- 3D-загрузчик -->
+    <div id="loader">
+        <canvas id="loader-canvas"></canvas>
+        <div class="loader-content">
+            <div class="loader-logo">ТехноАрт</div>
+            <div class="loader-sub">Собираем ваш опыт</div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-num" id="progress-num">0%</div>
+        </div>
+    </div>
+
+    <!-- 3D-фон, общий для всех страниц -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Шапка -->
+    <header class="header">
+        <div class="container header__inner">
+            <a href="#" class="logo">
+                <span class="logo__icon">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <path d="M8 12 L20 4 L32 12 L32 28 L20 36 L8 28 Z" stroke="url(#logo-grad)" stroke-width="2.5" fill="none"/>
+                        <circle cx="20" cy="20" r="5" fill="url(#logo-grad)"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#8b5cf6"/>
+                                <stop offset="50%" stop-color="#ec4899"/>
+                                <stop offset="100%" stop-color="#06b6d4"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </span>
+                <span class="logo__text">Техно<span class="logo__accent">Арт</span></span>
+            </a>
+            <nav class="nav">
+                <a href="index.html" class="nav__link">Главная</a>
+                <a href="index.html#services" class="nav__link">Услуги</a>
+                <a href="index.html#why" class="nav__link">Почему мы</a>
+                <a href="index.html#portfolio" class="nav__link">Работы</a>
+                <a href="index.html#pricing" class="nav__link">Цены</a>
+                <a href="calculator.html" class="nav__link nav__link--accent">Калькулятор</a>
+                <a href="index.html#contact" class="nav__link">Контакты</a>
+            </nav>
+            <button type="button" class="btn btn--primary btn--small" data-modal-open="lead">Оставить заявку</button>
+            <button class="burger" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="container hero__inner">
+            <div class="hero__content">
+                <div class="hero__badge">
+                    <span class="pulse-dot"></span>
+                    Принимаем заказы — старт за 24 часа
+                </div>
+                <h1 class="hero__title">
+                    Создаём сайты,<br>
+                    которые <span class="gradient-text">продают</span><br>
+                    и <span class="gradient-text-2">впечатляют</span>
+                </h1>
+                <p class="hero__subtitle">
+                    Студия <b>ТехноАрт</b> — это команда дизайнеров и разработчиков, превращающих идеи в цифровые продукты, которые цепляют клиентов с первой секунды.
+                </p>
+                <div class="hero__actions">
+                    <button type="button" class="btn btn--primary btn--large" data-modal-open="lead">
+                        Оставить заявку
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <a href="#portfolio" class="btn btn--ghost btn--large">Посмотреть работы</a>
+                </div>
+                <div class="hero__stats">
+                    <div class="stat">
+                        <div class="stat__num">120+</div>
+                        <div class="stat__label">Запущенных проектов</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat__num">98%</div>
+                        <div class="stat__label">Довольных клиентов</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat__num">24ч</div>
+                        <div class="stat__label">Старт работы</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero__visual">
+                <div class="orb"></div>
+                <div class="card-float card-float--1">
+                    <div class="card-float__icon">⚡</div>
+                    <div class="card-float__title">Молниеносная скорость</div>
+                    <div class="card-float__sub">PageSpeed 95+</div>
+                </div>
+                <div class="card-float card-float--2">
+                    <div class="card-float__icon">🎨</div>
+                    <div class="card-float__title">Яркий дизайн</div>
+                    <div class="card-float__sub">Который запоминается</div>
+                </div>
+                <div class="card-float card-float--3">
+                    <div class="card-float__icon">📱</div>
+                    <div class="card-float__title">Адаптив</div>
+                    <div class="card-float__sub">Идеально на всех устройствах</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- УСЛУГИ -->
+    <section id="services" class="section">
+        <div class="container">
+            <div class="section__head">
+                <div class="section__tag">Что мы делаем</div>
+                <h2 class="section__title">Услуги студии</h2>
+                <p class="section__sub">Полный цикл разработки — от идеи до запуска и поддержки</p>
+            </div>
+            <div class="services">
+                <div class="service-card">
+                    <div class="service-card__icon">🚀</div>
+                    <h3 class="service-card__title">Лендинги</h3>
+                    <p class="service-card__text">Продающие одностраничники с конверсией от 5%. Идеальны для запуска продукта или услуги.</p>
+                    <div class="service-card__price">от 35 000 ₽</div>
+                </div>
+                <div class="service-card service-card--featured">
+                    <div class="service-card__badge">Хит</div>
+                    <div class="service-card__icon">💼</div>
+                    <h3 class="service-card__title">Корпоративные сайты</h3>
+                    <p class="service-card__text">Многостраничные сайты для компаний с CMS, блогом, личным кабинетом и интеграциями.</p>
+                    <div class="service-card__price">от 80 000 ₽</div>
+                </div>
+                <div class="service-card">
+                    <div class="service-card__icon">🛒</div>
+                    <h3 class="service-card__title">Интернет-магазины</h3>
+                    <p class="service-card__text">Магазины с каталогом, корзиной, оплатой и интеграцией с 1С / CRM / службами доставки.</p>
+                    <div class="service-card__price">от 150 000 ₽</div>
+                </div>
+                <div class="service-card">
+                    <div class="service-card__icon">⚙️</div>
+                    <h3 class="service-card__title">Веб-приложения</h3>
+                    <p class="service-card__text">Сложные SaaS-сервисы, личные кабинеты, дашборды, маркетплейсы под ваш бизнес.</p>
+                    <div class="service-card__price">от 250 000 ₽</div>
+                </div>
+                <div class="service-card">
+                    <div class="service-card__icon">🎨</div>
+                    <h3 class="service-card__title">Дизайн UI/UX</h3>
+                    <p class="service-card__text">Прототипы и дизайн интерфейсов в Figma, которые любят пользователи и ценят клиенты.</p>
+                    <div class="service-card__price">от 25 000 ₽</div>
+                </div>
+                <div class="service-card">
+                    <div class="service-card__icon">🔧</div>
+                    <h3 class="service-card__title">Поддержка и SEO</h3>
+                    <p class="service-card__text">Доработки, обновления, продвижение в Яндексе и Google. Ваш сайт всегда на высоте.</p>
+                    <div class="service-card__price">от 8 000 ₽/мес</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ПОЧЕМУ МЫ -->
+    <section id="why" class="section">
+        <div class="container">
+            <div class="section__head">
+                <div class="section__tag">Почему выбирают нас</div>
+                <h2 class="section__title">5 причин работать с <span class="gradient-text">ТехноАрт</span></h2>
+            </div>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature__num">01</div>
+                    <h3 class="feature__title">Дизайн, который продаёт</h3>
+                    <p class="feature__text">Каждый пиксель работает на конверсию. Используем психологию цвета и паттерны поведения пользователей.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature__num">02</div>
+                    <h3 class="feature__title">Чистый и быстрый код</h3>
+                    <p class="feature__text">Современный стек: React, Next.js, Vue, Node.js. PageSpeed 95+, оптимизация под Core Web Vitals.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature__num">03</div>
+                    <h3 class="feature__title">Сроки соблюдаются</h3>
+                    <p class="feature__text">Работаем по системе спринтов с прозрачным трекингом задач. Вы видите прогресс каждый день.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature__num">04</div>
+                    <h3 class="feature__title">Гарантия 12 месяцев</h3>
+                    <p class="feature__text">Год бесплатных правок и техподдержки после запуска. Если что-то сломалось — чиним за наш счёт.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature__num">05</div>
+                    <h3 class="feature__title">Прозрачные цены</h3>
+                    <p class="feature__text">Никаких скрытых платежей. Фиксированная стоимость, согласованная до старта работ.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ПОРТФОЛИО -->
+    <section id="portfolio" class="section">
+        <div class="container">
+            <div class="section__head">
+                <div class="section__tag">Наши работы</div>
+                <h2 class="section__title">Проекты, которыми мы <span class="gradient-text-2">гордимся</span></h2>
+            </div>
+            <div class="portfolio">
+                <div class="portfolio-card portfolio-card--1">
+                    <div class="portfolio-card__overlay">
+                        <div class="portfolio-card__category">Интернет-магазин</div>
+                        <h3 class="portfolio-card__title">LuxStore</h3>
+                        <p class="portfolio-card__desc">Премиум магазин одежды с кастомным конструктором</p>
+                    </div>
+                </div>
+                <div class="portfolio-card portfolio-card--2">
+                    <div class="portfolio-card__overlay">
+                        <div class="portfolio-card__category">SaaS</div>
+                        <h3 class="portfolio-card__title">FlowAnalytics</h3>
+                        <p class="portfolio-card__desc">Платформа аналитики с дашбордами в реальном времени</p>
+                    </div>
+                </div>
+                <div class="portfolio-card portfolio-card--3">
+                    <div class="portfolio-card__overlay">
+                        <div class="portfolio-card__category">Лендинг</div>
+                        <h3 class="portfolio-card__title">SmartHome Pro</h3>
+                        <p class="portfolio-card__desc">Запуск умных устройств — конверсия 8.4%</p>
+                    </div>
+                </div>
+                <div class="portfolio-card portfolio-card--4">
+                    <div class="portfolio-card__overlay">
+                        <div class="portfolio-card__category">Корпоративный</div>
+                        <h3 class="portfolio-card__title">ArkBuild</h3>
+                        <p class="portfolio-card__desc">Сайт строительной компании с калькулятором</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ЦЕНЫ -->
+    <section id="pricing" class="section">
+        <div class="container">
+            <div class="section__head">
+                <div class="section__tag">Тарифы</div>
+                <h2 class="section__title">Выберите ваш <span class="gradient-text">тариф</span></h2>
+                <p class="section__sub">Гибкие условия под любой бюджет и задачу</p>
+            </div>
+            <div class="pricing">
+                <div class="price-card">
+                    <div class="price-card__name">Старт</div>
+                    <div class="price-card__price">35 000 ₽</div>
+                    <div class="price-card__sub">Идеально для запуска</div>
+                    <ul class="price-card__list">
+                        <li>Лендинг до 5 экранов</li>
+                        <li>Уникальный дизайн</li>
+                        <li>Адаптивная вёрстка</li>
+                        <li>Форма заявки + Telegram</li>
+                        <li>Запуск за 7 дней</li>
+                    </ul>
+                    <a href="#contact" class="btn btn--ghost btn--block">Выбрать</a>
+                </div>
+                <div class="price-card price-card--featured">
+                    <div class="price-card__badge">Популярный</div>
+                    <div class="price-card__name">Бизнес</div>
+                    <div class="price-card__price">120 000 ₽</div>
+                    <div class="price-card__sub">Полноценный сайт компании</div>
+                    <ul class="price-card__list">
+                        <li>До 10 страниц + блог</li>
+                        <li>Премиум-дизайн</li>
+                        <li>CMS для управления</li>
+                        <li>SEO-оптимизация</li>
+                        <li>Интеграция с CRM</li>
+                        <li>Хостинг + SSL в подарок</li>
+                    </ul>
+                    <a href="#contact" class="btn btn--primary btn--block">Выбрать</a>
+                </div>
+                <div class="price-card">
+                    <div class="price-card__name">Премиум</div>
+                    <div class="price-card__price">от 250 000 ₽</div>
+                    <div class="price-card__sub">Сложные веб-сервисы</div>
+                    <ul class="price-card__list">
+                        <li>Веб-приложение / магазин</li>
+                        <li>Личные кабинеты</li>
+                        <li>Платёжные системы</li>
+                        <li>API-интеграции</li>
+                        <li>Поддержка 12 мес.</li>
+                        <li>Персональный менеджер</li>
+                    </ul>
+                    <a href="#contact" class="btn btn--ghost btn--block">Выбрать</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA / КОНТАКТЫ -->
+    <section id="contact" class="section">
+        <div class="container">
+            <div class="cta">
+                <div class="cta__bg">
+                    <div class="blob blob-cta-1"></div>
+                    <div class="blob blob-cta-2"></div>
+                </div>
+                <div class="cta__content">
+                    <div class="section__tag">Готовы начать?</div>
+                    <h2 class="cta__title">Расскажите о вашем проекте</h2>
+                    <p class="cta__sub">Заполните форму — свяжемся в течение 30 минут, обсудим задачу и пришлём смету бесплатно.</p>
+                    <form class="form" id="contactForm">
+                        <div class="form__row">
+                            <input type="text" name="name" class="form__input" placeholder="Ваше имя" required>
+                            <input type="tel" name="phone" class="form__input" placeholder="Телефон" required>
+                        </div>
+                        <input type="email" name="email" class="form__input" placeholder="Email">
+                        <textarea name="message" class="form__input form__input--textarea" placeholder="Кратко опишите задачу" rows="4"></textarea>
+                        <button type="submit" class="btn btn--primary btn--large btn--block">
+                            Отправить заявку
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <div class="form__note">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности</div>
+                    </form>
+                </div>
+                <div class="cta__contacts">
+                    <h3 class="cta__contacts-title">Или свяжитесь напрямую</h3>
+                    <a href="tel:+79138572271" class="contact-item">
+                        <div class="contact-item__icon">📞</div>
+                        <div>
+                            <div class="contact-item__label">Телефон</div>
+                            <div class="contact-item__value">8-913-857-22-71</div>
+                        </div>
+                    </a>
+                    <a href="mailto:technoartweb@gmail.com" class="contact-item">
+                        <div class="contact-item__icon">✉️</div>
+                        <div>
+                            <div class="contact-item__label">Email</div>
+                            <div class="contact-item__value">technoartweb@gmail.com</div>
+                        </div>
+                    </a>
+                    <a href="https://t.me/dinarex999" target="_blank" rel="noopener" class="contact-item">
+                        <div class="contact-item__icon">💬</div>
+                        <div>
+                            <div class="contact-item__label">Telegram</div>
+                            <div class="contact-item__value">@dinarex999</div>
+                        </div>
+                    </a>
+                    <a href="https://max.ru/u/f9LHodD0cOIThwi_aXFoDuVpLn04hf96VbIoa7Hv1Zgz97mXir0cQ_GmEc4" target="_blank" rel="noopener" class="contact-item">
+                        <div class="contact-item__icon">🌀</div>
+                        <div>
+                            <div class="contact-item__label">MAX</div>
+                            <div class="contact-item__value">Написать в MAX</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ФУТЕР -->
+    <footer class="footer">
+        <div class="container footer__inner">
+            <div class="footer__brand">
+                <a href="#" class="logo">
+                    <span class="logo__icon">
+                        <svg viewBox="0 0 40 40" fill="none">
+                            <path d="M8 12 L20 4 L32 12 L32 28 L20 36 L8 28 Z" stroke="url(#logo-grad-2)" stroke-width="2.5" fill="none"/>
+                            <circle cx="20" cy="20" r="5" fill="url(#logo-grad-2)"/>
+                            <defs>
+                                <linearGradient id="logo-grad-2" x1="0" y1="0" x2="40" y2="40">
+                                    <stop offset="0%" stop-color="#8b5cf6"/>
+                                    <stop offset="50%" stop-color="#ec4899"/>
+                                    <stop offset="100%" stop-color="#06b6d4"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </span>
+                    <span class="logo__text">Техно<span class="logo__accent">Арт</span></span>
+                </a>
+                <p class="footer__desc">Создаём сайты, которые работают на ваш бизнес 24/7.</p>
+            </div>
+            <div class="footer__col">
+                <h4 class="footer__title">Услуги</h4>
+                <a href="#services" class="footer__link">Лендинги</a>
+                <a href="#services" class="footer__link">Корпоративные сайты</a>
+                <a href="#services" class="footer__link">Интернет-магазины</a>
+                <a href="#services" class="footer__link">Веб-приложения</a>
+            </div>
+            <div class="footer__col">
+                <h4 class="footer__title">Студия</h4>
+                <a href="#why" class="footer__link">О нас</a>
+                <a href="#portfolio" class="footer__link">Портфолио</a>
+                <a href="#pricing" class="footer__link">Цены</a>
+                <a href="#contact" class="footer__link">Контакты</a>
+            </div>
+            <div class="footer__col">
+                <h4 class="footer__title">Контакты</h4>
+                <a href="tel:+79138572271" class="footer__link">8-913-857-22-71</a>
+                <a href="mailto:technoartweb@gmail.com" class="footer__link">technoartweb@gmail.com</a>
+                <a href="https://t.me/dinarex999" target="_blank" rel="noopener" class="footer__link">Telegram</a>
+                <a href="https://max.ru/u/f9LHodD0cOIThwi_aXFoDuVpLn04hf96VbIoa7Hv1Zgz97mXir0cQ_GmEc4" target="_blank" rel="noopener" class="footer__link">MAX</a>
+                <a href="calculator.html" class="footer__link">Калькулятор стоимости</a>
+            </div>
+        </div>
+        <div class="footer__bottom">
+            <div class="container">
+                <span>© 2026 ТехноАрт. Все права защищены.</span>
+                <span><a href="#" class="footer__link">Политика конфиденциальности</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== МОДАЛКА: Оставить заявку ===== -->
+    <div id="leadModal" class="modal" aria-hidden="true">
+        <div class="modal__overlay" data-modal-close></div>
+        <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+            <button type="button" class="modal__close" data-modal-close aria-label="Закрыть">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </button>
+            <div class="modal__head">
+                <div class="section__tag">Связаться</div>
+                <h3 id="leadModalTitle" class="modal__title">Оставьте заявку</h3>
+                <p class="modal__sub">Свяжемся в течение 30 минут — обсудим задачу и пришлём смету бесплатно.</p>
+            </div>
+            <form class="form" id="leadForm">
+                <input type="hidden" name="source" value="Модалка «Оставить заявку»">
+                <input type="text" name="name" class="form__input" placeholder="Ваше имя" required>
+                <input type="tel" name="phone" class="form__input" placeholder="Телефон" required>
+                <input type="email" name="email" class="form__input" placeholder="Email (необязательно)">
+                <button type="submit" class="btn btn--primary btn--block btn--large">
+                    Отправить заявку
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="form__note">Нажимая кнопку, вы соглашаетесь с обработкой персональных данных</div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+    <script src="js/loader.js"></script>
+    <script src="js/three-bg.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
